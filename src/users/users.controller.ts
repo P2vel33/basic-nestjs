@@ -7,7 +7,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  getAllUsers(): { id: number; name: string }[] {
+  getAllUsers() {
     return this.usersService.getAllUsers();
   }
 
@@ -19,12 +19,12 @@ export class UsersController {
     return `User with NAME: ${name}, AGE: ${age}`;
   }
   @Get('/:id')
-  getOneUser(@Param('id') id: string): { id: number; name: string } {
+  getOneUser(@Param('id') id: string) {
     return this.usersService.getUserById(Number(id));
   }
 
   @Post()
-  create(@Body() body: CreateUserDto): { id: number; name: string } {
+  create(@Body() body: CreateUserDto) {
     return this.usersService.createUser(body);
   }
 }

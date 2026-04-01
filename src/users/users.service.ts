@@ -1,19 +1,21 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateUserDto } from './create-user.dto';
+import { User } from './user.entity';
 
 @Injectable()
 export class UsersService {
-  private users: { id: number; name: string; bio: string }[] = [
-    { id: 1, name: 'Ivan', bio: 'Some info' },
-    { id: 2, name: 'Peter', bio: 'Some info' },
-    { id: 3, name: 'Roman', bio: 'Some info' },
-  ];
-  getAllUsers(): { id: number; name: string }[] {
-    return this.users;
+  constructor(
+    @InjectRepository(User)
+    private userRepository: Repository<User>,
+  ) {}
+  getAllUsers() {
+    return this.userRepository.find();
   }
 
-  getUserById(id: number): { id: number; name: string } {
-    const user = this.users.find((user) => user.id === id);
+  getUserById(id: number) {
+    const user = this.userRepository.findOneBy({ id });
     if (!user) {
       throw new NotFoundException('Пользователь не найден!');
     }
@@ -21,15 +23,9 @@ export class UsersService {
   }
 
   createUser(body: CreateUserDto) {
-    const newUser = {
-      id: this.users.length + 1,
-      name: body.name,
-      bio: body.bio,
-    };
-    if (!body.name) {
-      throw new NotFoundException('Пользователь не найден!');
-    }
-    this.users.push(newUser);
-    return newUser;
+    const name = body.name;
+    const bio = body.bio;
+    const user = this.userRepository.create({ name, bio });
+    return this.userRepository.save(user);
   }
 }
