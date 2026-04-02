@@ -1,8 +1,19 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { Auth } from './auth.guard';
 import { CreateUserDto } from './create-user.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
+@UseGuards(Auth)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -19,8 +30,8 @@ export class UsersController {
     return `User with NAME: ${name}, AGE: ${age}`;
   }
   @Get('/:id')
-  getOneUser(@Param('id') id: string) {
-    return this.usersService.getUserById(Number(id));
+  getOneUser(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.getUserById(id);
   }
 
   @Post()

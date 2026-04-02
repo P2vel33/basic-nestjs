@@ -10,22 +10,22 @@ export class UsersService {
     @InjectRepository(User)
     private userRepository: Repository<User>,
   ) {}
-  getAllUsers() {
-    return this.userRepository.find();
+  async getAllUsers() {
+    return await this.userRepository.find();
   }
 
-  getUserById(id: number) {
-    const user = this.userRepository.findOneBy({ id });
+  async getUserById(id: number) {
+    const user = await this.userRepository.findOneBy({ id });
     if (!user) {
       throw new NotFoundException('Пользователь не найден!');
     }
     return user;
   }
 
-  createUser(body: CreateUserDto) {
+  async createUser(body: CreateUserDto) {
     const name = body.name;
     const bio = body.bio;
     const user = this.userRepository.create({ name, bio });
-    return this.userRepository.save(user);
+    return await this.userRepository.save(user);
   }
 }
